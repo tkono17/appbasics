@@ -2,7 +2,7 @@ import fire
 import logging
 from ..app import DbApp
 from ..rdb import RdbAccess
-from ..testmodel import (
+from ..testmodels import (
     Person, PersonPublic, PersonCreate, PersonUpdate
 )
 

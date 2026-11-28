@@ -2,7 +2,7 @@ import dataclasses
 from importlib import import_module
 import logging
 import typer
-from ..dtypes import getTypeInspection, FieldInspection
+from ..typecheck import getTypeInspection, FieldInspection
 
 log = logging.getLogger(__name__)
 

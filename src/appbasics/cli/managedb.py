@@ -3,7 +3,7 @@ import typer
 import dotenv
 import logging
 from sqlmodel import SQLModel, create_engine, Session
-from ..testmodel import Person, PersonPublic, PersonCreate, PersonUpdate
+from ..testmodels import Person, PersonPublic, PersonCreate, PersonUpdate
 from ..rdb import RdbAccess, TableAccess
 
 log = logging.getLogger(__name__)

@@ -1,2 +1,2 @@
 from .valueCheck import valueTyped
-from .typeInspection import getTypeInspection
+from .typeInspection_common import getTypeInspection

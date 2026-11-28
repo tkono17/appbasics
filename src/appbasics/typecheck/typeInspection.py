@@ -1,10 +1,10 @@
-from dataclasses import fields
-from pydantic import BaseModel
 import typing
 from typing import get_args, TypeVar
 import logging
 
 log = logging.getLogger(__name__)
+
+Type = TypeVar('Type', bound=typing.Any)
 
 class TypeInspection:
     def __init__(self, T):
@@ -13,6 +13,10 @@ class TypeInspection:
 
     def allFieldNames(self) -> list[str]:
         v = []
+        return v
+
+    def fieldTypeString(self, fieldName: str) -> str:
+        v = ''
         return v
 
     def fieldTypes(self, fieldName: str) -> list[Type]:
@@ -31,17 +35,25 @@ class TypeInspection:
         v = {}
         v['type'] = self.T.__name__
         v['allFieldNames'] = self.allFieldNames()
-        v['fieldNamesWithDefaults'] = self.fieldNamesWithDefaults()
+        v['optionalFieldNames'] = self.optionalFieldNames()
         return v
 
-    def fieldNamesWithDefaults(self) -> list[str]:
+    def requiredFieldNames(self) -> list[str]:
+        v = []
+        all_names = self.allFieldNames()
+        for fieldName in all_names:
+            if not self.fieldHasDefault(fieldName):
+                v.append(fieldName)
+        return v
+    
+    def optionalFieldNames(self) -> list[str]:
         v = []
         all_names = self.allFieldNames()
         for fieldName in all_names:
             if self.fieldHasDefault(fieldName):
                 v.append(fieldName)
         return v
-    
+
     def dataCreate(self) -> dict:
         v = {}
         for fieldName in self.allFieldNames():
@@ -63,123 +75,4 @@ class TypeInspection:
         for key in info:
             log.info(f'{key}: {info[key]}')
 
-class TypeInspection_BaseModel(TypeInspection):
-    def __init__(self, T):
-        super().__init__(T)
-        pass
 
-    def allFieldNames(self) -> list[str]:
-        v = []
-        if self.T is None:
-            pass
-        else:
-            v = list(self.T.model_fields.keys())
-        return v
-
-    def fieldTypes(self, fieldName: str) -> list[Type]:
-        v = []
-        if self.T is None:
-            pass
-        else:
-            field = self.T.model_fields.get(fieldName)
-            if field is not None:
-                v = get_args(field.annotation)
-        return v
-
-    def fieldHasDefault(self, fieldName: str) -> bool:
-        v = False
-        if self.T is None:
-            pass
-        else:
-            field = self.T.model_fields.get(fieldName)
-            if field is not None:
-                v = field.default is not None or field.default_factory is not None
-        return v
-
-    def fieldDefaultValue(self, fieldName: str) -> typing.Any:
-        v = None
-        if self.T is None:
-            pass
-        elif self.fieldHasDefault(fieldName):
-            field = self.T.model_fields.get(fieldName)
-            if field is not None:
-                if field.default is not None:
-                    v = field.default
-                elif field.default_factory is not None:
-                    v = field.default_factory()
-        else:
-            types = self.fieldTypes(fieldName)
-            if len(types) > 0:
-                T = types[0]
-                v = T()
-        return v
-
-
-class TypeInspection_dataclass(TypeInspection):
-    def __init__(self, T):
-        super().__init__(T)
-        pass
-
-    def allFieldNames(self) -> list[str]:
-        v = []
-        if self.T is None:
-            pass
-        else:
-            v = list(self.T.__dataclass_fields__.keys())
-        return v
-
-    def fieldTypes(self, fieldName: str) -> list[Type]:
-        v = []
-        if self.T is None:
-            pass
-        else:
-            field = self.T.model_fields.get(fieldName)
-            if field is not None:
-                v = get_args(field.annotation)
-        return v
-
-    def fieldHasDefault(self, fieldName: str) -> bool:
-        v = False
-        if self.T is None:
-            pass
-        else:
-            field = self.T.__dataclass_fields__.get(fieldName)
-            if field is not None:
-                v = field.default is not None or field.default_factory is not None
-        return v
-
-    def fieldDefaultValue(self, fieldName: str) -> typing.Any:
-        v = None
-        if self.T is None:
-            pass
-        elif self.fieldHasDefault(fieldName):
-            field = self.T.__dataclass_fields__.get(fieldName)
-            if field is not None:
-                if field.default is not None:
-                    v = field.default
-                elif field.default_factory is not None:
-                    v = field.default_factory()
-        else:
-            types = self.fieldTypes(fieldName)
-            if len(types) > 0:
-                T = types[0]
-                v = T()
-        return v
-
-#----------------------------------------------------------------------------
-
-def isBaseModel(obj):
-    log.info(f'isSqlModel: {dir(obj)}')
-    return issubclass(obj, BaseModel)
-
-def isDataclass(obj):
-    log.info(f'isDataclass: {dir(obj)}')
-    return hasattr(obj, '__dataclass_fields__')
-
-def getTypeInspection(obj) -> TypeInspection:
-    if isBaseModel(obj):
-        return TypeInspection_BaseModel(obj)
-    elif isDataclass(obj):
-        return TypeInspection_dataclass(obj)
-    else:
-        return TypeInspection(obj)
