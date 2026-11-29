@@ -1,11 +1,14 @@
 from dataclasses import dataclass
+from typing import Optional
 
+@dataclass
 class Course:
-    id: str
     course_name: str
-    credits: int
-    lecturer: str
+    id: Optional[int] = None
+    credits: int = 0
+    lecturer: Optional[str] = None
 
+@dataclass
 class Slot:
     id: str
     day_of_week: int
@@ -13,6 +16,7 @@ class Slot:
     end_time: str
     course_id: str
 
+@dataclass
 class Schedule:
     id: str
     year: int

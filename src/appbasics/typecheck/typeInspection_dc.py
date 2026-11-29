@@ -1,4 +1,5 @@
-from dataclasses import fields
+from dataclasses import fields, MISSING
+import inspect
 import logging
 
 from .typeInspection import TypeInspection
@@ -18,6 +19,22 @@ class TypeInspection_dataclass(TypeInspection):
             v = list(self.T.__dataclass_fields__.keys())
         return v
 
+    def fieldTypeString(self, fieldName: str) -> str:
+        s = ''
+        if self.T is None:
+            pass
+        else:
+            field = self.T.__dataclass_fields__.get(fieldName)
+            if field is not None:
+                s = field.type
+                if s in (int, float, complex, str, bool):
+                    s = s.__name__
+                    print(f'  {fieldName} is a simple type --> s={s}')
+                else:
+                    s = str(s)
+                    print(f'  {fieldName} is not a simple type -> s={s}')
+        return s
+    
     def fieldTypes(self, fieldName: str) -> list[Type]:
         v = []
         if self.T is None:
@@ -35,7 +52,8 @@ class TypeInspection_dataclass(TypeInspection):
         else:
             field = self.T.__dataclass_fields__.get(fieldName)
             if field is not None:
-                v = field.default is not None or field.default_factory is not None
+                #log.info(f'  fieldName={fieldName}, {field}')
+                v = field.default != MISSING or field.default_factory != MISSING
         return v
 
     def fieldDefaultValue(self, fieldName: str) -> typing.Any:
@@ -45,9 +63,9 @@ class TypeInspection_dataclass(TypeInspection):
         elif self.fieldHasDefault(fieldName):
             field = self.T.__dataclass_fields__.get(fieldName)
             if field is not None:
-                if field.default is not None:
+                if field.default != MISSING:
                     v = field.default
-                elif field.default_factory is not None:
+                elif field.default_factory != MISSING:
                     v = field.default_factory()
         else:
             types = self.fieldTypes(fieldName)
@@ -56,7 +74,8 @@ class TypeInspection_dataclass(TypeInspection):
                 v = T()
         return v
 
-def isDataclass(obj):
-    log.info(f'isDataclass: {dir(obj)}')
+def isDataclass(obj : object | type) -> bool:
+    log.info(f'isDataclass: obj={obj}, cls={obj.__class__} members={dir(obj)}')
+    ann = inspect.get_annotations(obj)
+    log.info(f'  ann={ann}')
     return hasattr(obj, '__dataclass_fields__')
-

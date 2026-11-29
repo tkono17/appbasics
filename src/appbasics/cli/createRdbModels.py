@@ -9,7 +9,7 @@ log = logging.getLogger(__name__)
 app = typer.Typer()
 
 def decodeModelPath(modelPath: str):
-    idot = modelPath.rfind('.')
+    idot = modelPath.rfind(':')
     if idot >= 0:
         moduleName = modelPath[:idot]
         clsname = modelPath[idot+1:]
@@ -23,20 +23,21 @@ def importModelT(modelPath: str):
         module = importlib.import_module(moduleName)
         if module is not None and hasattr(module, clsName):
             cls = getattr(module, clsName)
-            log.info(f'  Successfully obtained model class {clsName} from {moduleName}')
+            log.info(f'  Successfully obtained model class {clsName} from {moduleName} -> {cls}')
             return cls
         else:
             log.warning(f'  Failed to import module {moduleName}')
     return None
 
 @app.command('generate')
-def createModelsFile(modelPath: str, outPath: str = None):
+def createModelsFile(modelPath: str, outPath: str = './models_generated.py'):
     log.info(f'Generating models file for path: {modelPath}')
     moduleName, clsName = decodeModelPath(modelPath)
     modelT = importModelT(modelPath)
     if modelT is not None:
-        modelGenerator = RdbModels(modelPath)
+        modelGenerator = RdbModels(modelT)
         with open(outPath, 'w') as fout:
+            fout.write(f'from sqlmodel import SQLModel, Field\n')
             fout.write(f'from {moduleName} import {clsName}\n\n')
             modelGenerator.genModelBase(fout)
 

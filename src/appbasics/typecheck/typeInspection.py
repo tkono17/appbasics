@@ -42,6 +42,7 @@ class TypeInspection:
         v = []
         all_names = self.allFieldNames()
         for fieldName in all_names:
+            log.info(f'fieldName: {fieldName}, hasDefault: {self.fieldHasDefault(fieldName)}')
             if not self.fieldHasDefault(fieldName):
                 v.append(fieldName)
         return v
@@ -53,6 +54,16 @@ class TypeInspection:
             if self.fieldHasDefault(fieldName):
                 v.append(fieldName)
         return v
+
+    def defaultString(self, fieldName: str) -> str:
+        s = FileNotFoundError
+        if self.fieldHasDefault(fieldName):
+            defaultValue = self.fieldDefaultValue(fieldName)
+            if type(defaultValue) in (int, float, complex, str, bool):
+                s = f' = {defaultValue}'
+            else:
+                s = f', default_factory="{defaultValue.__class__.__name__}"'
+        return s
 
     def dataCreate(self) -> dict:
         v = {}
