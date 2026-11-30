@@ -1,4 +1,4 @@
-from dataclasses import fields, MISSING
+from dataclasses import MISSING
 import inspect
 import logging
 
@@ -42,7 +42,7 @@ class TypeInspection_dataclass(TypeInspection):
         else:
             field = self.T.model_fields.get(fieldName)
             if field is not None:
-                v = get_args(field.annotation)
+                v = []#get_args(field.annotation)
         return v
 
     def fieldHasDefault(self, fieldName: str) -> bool:
@@ -73,9 +73,3 @@ class TypeInspection_dataclass(TypeInspection):
                 T = types[0]
                 v = T()
         return v
-
-def isDataclass(obj : object | type) -> bool:
-    log.info(f'isDataclass: obj={obj}, cls={obj.__class__} members={dir(obj)}')
-    ann = inspect.get_annotations(obj)
-    log.info(f'  ann={ann}')
-    return hasattr(obj, '__dataclass_fields__')
