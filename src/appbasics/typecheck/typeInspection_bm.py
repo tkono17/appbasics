@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 import logging
+import typing
 from .typeInspection import Type, TypeInspection
 
 log = logging.getLogger(__name__)

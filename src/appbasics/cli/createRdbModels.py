@@ -28,30 +28,28 @@ def importModelT(moduleName: str, clsName):
             log.warning(f'  Failed to import module {moduleName}')
     return None
 
-def createModelsForClass(cls, outPath: str) -> list[str]:
-    modelGenerator = RdbModels(cls)
+def createModelsForClass(cls, outPath: str, moduleName: str) -> list[str]:
+    modelGenerator = RdbModels(cls, moduleName)
     with open(outPath, 'w') as fout:
         fout.write(f'from sqlmodel import SQLModel, Field\n')
         fout.write(f'from typing import Optional\n')
         fout.write('\n')
-        modelGenerator.genModelBase(fout)
-        modelGenerator.genModelDb(fout)
-        modelGenerator.genModelPublic(fout)
-        modelGenerator.genModelCreate(fout)
-        modelGenerator.genModelUpdate(fout)
-    return []
+        modelGenerator.generateModels(fout)
+    if len(modelGenerator.relationsTo) > 0:
+        log.info(f'  Class {cls.__name__} uses {modelGenerator.relationsTo}')
+    return modelGenerator.relationsTo
 
 @app.command('class')
 def createModels1(moduleName: str, clsName: str, outPath: str = './models_generated.py'):
-    log.info(f'Generating models file for path: {modelPath}')
-    cls = importModelT(modelName, clsName)
+    log.info(f'Generating models file for path: {modelName}')
+    cls = importModelT(moduleName, clsName)
     if cls is not None:
-        createModelsForClass(cls, outPath)
+        createModelsForClass(cls, outPath, moduleName)
 
 @app.command('all')
-def createModelsAll(modulePath: str, outputDir: str = '.'):
-    log.info(f'Generating models file for path: {modulePath}')
-    module = importlib.import_module(modulePath)
+def createModelsAll(moduleName: str, outputDir: str = '.'):
+    log.info(f'Generating models file for path: {moduleName}')
+    module = importlib.import_module(moduleName)
     clsList = []
     for dn in dir(module):
         x = getattr(module, dn)
@@ -59,7 +57,7 @@ def createModelsAll(modulePath: str, outputDir: str = '.'):
             log.info(f'  Dataclass : {x}')
             clsList.append(x)
     for cls in clsList:
-        createModelsForClass(cls, f'{cls.__name__}.py')
+        createModelsForClass(cls, f'{cls.__name__}.py', moduleName)
     pass
 
 def main():

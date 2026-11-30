@@ -1,8 +1,7 @@
 from dataclasses import MISSING
-import inspect
 import logging
-
-from .typeInspection import TypeInspection
+import typing
+from .typeInspection import Type, TypeInspection
 
 log = logging.getLogger(__name__)
 
@@ -29,10 +28,8 @@ class TypeInspection_dataclass(TypeInspection):
                 s = field.type
                 if s in (int, float, complex, str, bool):
                     s = s.__name__
-                    print(f'  {fieldName} is a simple type --> s={s}')
                 else:
                     s = str(s)
-                    print(f'  {fieldName} is not a simple type -> s={s}')
         return s
     
     def fieldTypes(self, fieldName: str) -> list[Type]:

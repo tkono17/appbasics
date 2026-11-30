@@ -42,7 +42,6 @@ class TypeInspection:
         v = []
         all_names = self.allFieldNames()
         for fieldName in all_names:
-            log.info(f'fieldName: {fieldName}, hasDefault: {self.fieldHasDefault(fieldName)}')
             if not self.fieldHasDefault(fieldName):
                 v.append(fieldName)
         return v
