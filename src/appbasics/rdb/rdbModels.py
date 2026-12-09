@@ -1,10 +1,56 @@
 from __future__ import annotations
 from typing import TextIO
+from dataclasses import dataclass, field
 import re
 import logging
 from ..typecheck import getTypeInspection
 
 log = logging.getLogger(__name__)
+
+@dataclass
+class TableRelation:
+    tableName1: str
+    tableName2: str
+
+    def findOtherTable(self, tableName: str) -> str | None:
+        if self.tableName1 == tableName:
+            return self.tableName2
+        elif self.tableName2 == tableName:
+            return self.tableName1
+        else:
+            return None
+
+class RdbRelations:
+    def __init__(self, moduleName: str):
+        self.moduleName = moduleName
+        self.relations: list[TableRelation] = []
+
+    def findRelation(self, tableName1: str, tableName2: str) -> TableRelation | None:
+        for rel in self.relations:
+            if (rel.tableName1 == tableName1 and rel.tableName2 == tableName2) or \
+               (rel.tableName1 == tableName2 and rel.tableName2 == tableName1):
+                return rel
+        return None
+
+    def findRelationsForTable(self, tableName: str) -> list[TableRelation]:
+        result = []
+        for rel in self.relations:
+            if rel.tableName1 == tableName or rel.tableName2 == tableName:
+                result.append(rel)
+        return result
+    
+    def addRelation(self, tableName1: str, tableName2: str) -> TableRelation | None:
+        if self.findRelation(tableName1, tableName2) is not None:
+            log.warning(f'Relation between {tableName1} and {tableName2} already exists.')
+            return None
+        rel = None
+        if tableName1 < tableName2:
+            rel = TableRelation(tableName1, tableName2)
+            self.relations.append(rel)
+        else:
+            rel = TableRelation(tableName2, tableName1)
+            self.relations.append(rel)
+        return rel
 
 class RdbModels:
     def __init__(self, T: type, moduleName: str | None = None):

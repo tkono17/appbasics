@@ -2,7 +2,7 @@ import typer
 import logging
 import importlib
 from dataclasses import is_dataclass
-from ..rdb import RdbModels
+from ..rdb import RdbModels, TableRelation, RdbReletions
 
 log = logging.getLogger(__name__)
 
@@ -28,11 +28,12 @@ def importModelT(moduleName: str, clsName):
             log.warning(f'  Failed to import module {moduleName}')
     return None
 
-def createModelsForClass(cls, outPath: str, moduleName: str) -> list[str]:
+def createCrudModels(cls, outPath: str, moduleName: str) -> list[str]:
     modelGenerator = RdbModels(cls, moduleName)
     with open(outPath, 'w') as fout:
         fout.write(f'from sqlmodel import SQLModel, Field\n')
         fout.write(f'from typing import Optional\n')
+        fout.write(f'from {moduleName} import {cls.__name__}\n')
         fout.write('\n')
         modelGenerator.generateModels(fout)
     if len(modelGenerator.relationsTo) > 0:
@@ -43,8 +44,17 @@ def createModelsForClass(cls, outPath: str, moduleName: str) -> list[str]:
 def createModels1(moduleName: str, clsName: str, outPath: str = './models_generated.py'):
     log.info(f'Generating models file for path: {modelName}')
     cls = importModelT(moduleName, clsName)
+    relations = RdbReletions()
     if cls is not None:
-        createModelsForClass(cls, outPath, moduleName)
+        relationsTo = createCrudModels(cls, outPath, moduleName)
+        tableName1 = cls.__name__.lower()
+        for cls2 in relationsTo:
+            tableName2 = cls2.lower()
+            log.info(f'  Class {cls.__name__} uses {cls2} -> tables: {tableName1} -> {tableName2}') 
+            rel = relations.addRelation(tableName1, tableName2)
+            if rel is not None:
+                log.info(f'  Added relation: {rel.tableName1} -> {rel.tableName2}')
+        createRelationsFile(relations, f'{cls.__name__}_relations.py', moduleName)
 
 @app.command('all')
 def createModelsAll(moduleName: str, outputDir: str = '.'):
@@ -57,7 +67,7 @@ def createModelsAll(moduleName: str, outputDir: str = '.'):
             log.info(f'  Dataclass : {x}')
             clsList.append(x)
     for cls in clsList:
-        createModelsForClass(cls, f'{cls.__name__}.py', moduleName)
+        createCrudModels(cls, f'{cls.__name__}.py', moduleName)
     pass
 
 def main():
