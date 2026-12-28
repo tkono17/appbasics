@@ -1,3 +1,4 @@
+from .common import setEngine, getEngine
 from .rdbAccess import RdbAccess
-from .tableAccess import TableAccess
+from .tableRepository import TableAccess
 from .rdbModels import RdbModels
