@@ -15,6 +15,9 @@ class RdbAccess:
         self.tables = {}
         self.links = {}
 
+    def tableNames(self):
+        return self.tables.keys()
+    
     def connectDb(self, url: str):
         log.info(f'Connecting to database {url}')
         # connect_args = {
