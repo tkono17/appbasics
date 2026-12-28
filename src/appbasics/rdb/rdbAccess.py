@@ -13,6 +13,7 @@ class RdbAccess:
     def __init__(self):
         self.engine = None
         self.tables = {}
+        self.links = {}
 
     def connectDb(self, url: str):
         log.info(f'Connecting to database {url}')
