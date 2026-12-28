@@ -2,7 +2,7 @@ import typer
 import logging
 import importlib
 from dataclasses import is_dataclass
-from ..rdb import RdbModels, TableRelation, RdbReletions
+from ..rdb import RdbModels
 
 log = logging.getLogger(__name__)
 
