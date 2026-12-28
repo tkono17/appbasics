@@ -9,6 +9,7 @@ Type = TypeVar('Type', bound=typing.Any)
 class TypeInspection:
     def __init__(self, T):
         self.T = T
+        self.outputType = 'RDB'
         pass
 
     def allFieldNames(self) -> list[str]:
