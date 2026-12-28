@@ -8,7 +8,7 @@ from .tableRepository import TableRepository
 log = logging.getLogger(__name__)
 
 
-class LinkTableRepository(TableRepository)[TDb]:
+class LinkTableRepository[TDb](TableRepository):
     def __init__(self, tdb: type[TDb]):
         self.TDb = tdb
         self.TPublic = tdb
