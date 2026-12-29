@@ -25,6 +25,7 @@ class TypeInspection:
         return v
 
     def fieldHasDefault(self, fieldName: str) -> bool:
+        log.info(f'  fieldHasDefault in TypeInspection')
         v = False
         return v
 
