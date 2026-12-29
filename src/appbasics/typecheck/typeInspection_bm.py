@@ -1,6 +1,7 @@
 from pydantic import BaseModel
+from pydantic_core import PydanticUndefined
 import logging
-import typing, MISSING
+import typing
 from .typeInspection import Type, TypeInspection
 
 log = logging.getLogger(__name__)
@@ -30,15 +31,13 @@ class TypeInspection_BaseModel(TypeInspection):
         return v
 
     def fieldHasDefault(self, fieldName: str) -> bool:
-        log.info(f'  fieldHasDefault in TypeInspection_bm')
         v = False
         if self.T is None:
             pass
         else:
             field = self.T.model_fields.get(fieldName)
             if field is not None:
-                v = field.default is not MISSING or field.default_factory is not MISSING
-        log.info(f'  field {fieldName} v={v}')
+                v = field.default is not PydanticUndefined or field.default_factory is not PydanticUndefined
         return v
 
     def fieldDefaultValue(self, fieldName: str) -> typing.Any:
@@ -48,9 +47,9 @@ class TypeInspection_BaseModel(TypeInspection):
         elif self.fieldHasDefault(fieldName):
             field = self.T.model_fields.get(fieldName)
             if field is not None:
-                if field.default is not MISSING:
+                if field.default is not PydanticUndefined:
                     v = field.default
-                elif field.default_factory is not MISSING:
+                elif field.default_factory is not PydanticUndefined:
                     v = field.default_factory()
         else:
             types = self.fieldTypes(fieldName)
