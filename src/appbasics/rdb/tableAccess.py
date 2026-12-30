@@ -6,15 +6,6 @@ from sqlalchemy.exc import IntegrityError
 
 log = logging.getLogger(__name__)
 
-dbEngine = None
-def setEngine(engine):
-    global dbEngine
-    dbEngine = engine
-
-def getEngine():
-    global dbEngine
-    return dbEngine
-
 class TableAccess[TDb, TPublic, TCreate, TUpdate]:
     def __init__(self, tdb: type[TDb], 
                  tpublic: type[TPublic], 
