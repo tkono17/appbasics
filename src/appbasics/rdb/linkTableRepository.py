@@ -8,7 +8,7 @@ from .tableRepository import TableRepository
 log = logging.getLogger(__name__)
 
 
-class LinkTableRepository[TDb](TableRepository):
+class LinkTableRepository[TDb, TPublic, TCreate, TUpdate](TableRepository):
     def __init__(self, tdb: type[TDb]):
         self.TDb = tdb
         self.TPublic = tdb
@@ -32,8 +32,13 @@ class LinkTableRepository[TDb](TableRepository):
             log.info(f'  created {data_db}')
         return data_db
 
-    def get(self, engine: Engine, selectModifer=None) -> TPublic|None:
-        return self.getone(engine, selectModifier=selectModifer)
+    def get(self, ids: list[int], engine: Engine) -> TPublic|None:
+        obj = None
+        with Session(engine) as session:
+            obj = session.get(self.TDb, ids)
+            if obj is None:
+                log.warning(f'  Cannot get link with ids {ids}')
+        return obj
     
     def getall(self, engine: Engine, selectModifier=None, 
                offset: int = 0, limit: int = 100) -> list[TPublic]:

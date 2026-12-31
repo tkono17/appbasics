@@ -18,6 +18,9 @@ class RdbAccess:
     def tableNames(self):
         return self.tables.keys()
     
+    def linkTableNames(self):
+        return self.links.keys()
+    
     def connectDb(self, url: str):
         log.info(f'Connecting to database {url}')
         # connect_args = {
@@ -39,6 +42,8 @@ class RdbAccess:
         table = None
         if tablename in self.tables.keys():
             table = self.tables[tablename]
+        if table is None and tablename in self.links.keys():
+            table = self.links[tablename]
         return table
         
     def create(self, tablename: str, keyValues: dict[str, Any]) -> Any|None:

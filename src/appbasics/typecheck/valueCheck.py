@@ -13,9 +13,9 @@ def tryTyped(value, T):
 def valueTyped(svalue):
     value = None
     # Check bool
-    if svalue.lower() in ['true', '1', 'yes']:
+    if svalue.lower() in ['true', 'yes']:
         value = True
-    elif svalue.lower() in ['false', '0', 'no']:
+    elif svalue.lower() in ['false', 'no']:
         value = False
     else:
         types = [ int, float, complex, str ]

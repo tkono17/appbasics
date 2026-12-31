@@ -1,8 +1,11 @@
-dbEngine = None
-def setEngine(engine):
+from sqlalchemy import Engine
+
+dbEngine: Engine|None = None
+
+def setEngine(engine: Engine):
     global dbEngine
     dbEngine = engine
 
-def getEngine():
+def getEngine() -> Engine:
     global dbEngine
     return dbEngine
