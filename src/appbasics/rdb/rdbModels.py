@@ -57,6 +57,7 @@ class RdbModels:
         self.T = T
         self.moduleName = moduleName
         self.inspection = getTypeInspection(self.T)
+        self.inspection.outputType = 'RDB'
         self.relationsTo = []
         pass
 
@@ -65,6 +66,10 @@ class RdbModels:
         hasDefault = self.inspection.fieldHasDefault(fieldName)
         defaultValue = self.inspection.fieldDefaultValue(fieldName) if hasDefault else None
         tvalue = type(defaultValue)
+
+        if ftype.find('.')>=0:
+            log.warning(f'  Field {fieldName} type={ftype} seems to be a class type. --> removed for RDB models')
+            return None
 
         if not hasDefault:
             out.write(f'{prefix}  {fieldName}: {ftype} = Field(index=True)\n')
@@ -150,7 +155,7 @@ class RdbModels:
         out.write(f'{prefix}class {self.T.__name__}({self.T.__name__}Base, table=True):\n')
 
         allFields = requiredFields + optionalFields
-        if 'id' in allFields:
+        if 'id' not in allFields:
             out.write(f'{prefix}  id: Optional[int] = Field(primary_key=True, default=None)\n')
         out.write('\n')
 
@@ -172,8 +177,8 @@ class RdbModels:
         out.write(f'{prefix}class {self.T.__name__}Update({self.T.__name__}Base):\n')
         for fieldName in requiredFields:
             ftype = self.inspection.fieldTypeString(fieldName)
-            out.write(f'{prefix}  {fieldName}: Optional[{ftype}] = None\n')
+            out.write(f'{prefix}  {fieldName}: {ftype}|None = None\n')
         for fieldName in optionalFields:
             ftype = self.inspection.fieldTypeString(fieldName)
-            out.write(f'{prefix}  {fieldName}: {ftype} = None\n')
+            out.write(f'{prefix}  {fieldName}: {ftype}|None = None\n')
         out.write('\n')

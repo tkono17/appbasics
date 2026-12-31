@@ -3,7 +3,7 @@ import logging
 from sqlmodel import create_engine
 from sqlalchemy import Select, Engine
 from dataclasses import dataclass
-from .tableAccess import TableAccess
+from .tableRepository import TableRepository
 
 log = logging.getLogger(__name__)
 
@@ -13,7 +13,11 @@ class RdbAccess:
     def __init__(self):
         self.engine = None
         self.tables = {}
+        self.links = {}
 
+    def tableNames(self):
+        return self.tables.keys()
+    
     def connectDb(self, url: str):
         log.info(f'Connecting to database {url}')
         # connect_args = {
@@ -29,9 +33,9 @@ class RdbAccess:
                                                  tupdate: type[TUpdate]|None = None):
         if tcreate is None: tcreate = tdb
         if tupdate is None: tupdate = tdb
-        self.tables[tablename] = TableAccess(tdb, tpublic, tcreate, tupdate)
+        self.tables[tablename] = TableRepository(tdb, tpublic, tcreate, tupdate)
         
-    def getTable(self, tablename: str) -> TableAccess|None:
+    def getTable(self, tablename: str) -> TableRepository|None:
         table = None
         if tablename in self.tables.keys():
             table = self.tables[tablename]

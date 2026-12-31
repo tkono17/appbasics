@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from pydantic_core import PydanticUndefined
 import logging
 import typing
 from .typeInspection import Type, TypeInspection
@@ -36,7 +37,7 @@ class TypeInspection_BaseModel(TypeInspection):
         else:
             field = self.T.model_fields.get(fieldName)
             if field is not None:
-                v = field.default is not None or field.default_factory is not None
+                v = field.default is not PydanticUndefined or field.default_factory is not PydanticUndefined
         return v
 
     def fieldDefaultValue(self, fieldName: str) -> typing.Any:
@@ -46,9 +47,9 @@ class TypeInspection_BaseModel(TypeInspection):
         elif self.fieldHasDefault(fieldName):
             field = self.T.model_fields.get(fieldName)
             if field is not None:
-                if field.default is not None:
+                if field.default is not PydanticUndefined:
                     v = field.default
-                elif field.default_factory is not None:
+                elif field.default_factory is not PydanticUndefined:
                     v = field.default_factory()
         else:
             types = self.fieldTypes(fieldName)
@@ -58,5 +59,4 @@ class TypeInspection_BaseModel(TypeInspection):
         return v
 
 def isBaseModel(obj):
-    log.info(f'isSqlModel: {dir(obj)}')
     return issubclass(obj, BaseModel)

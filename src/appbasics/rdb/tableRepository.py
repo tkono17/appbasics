@@ -6,7 +6,8 @@ from sqlalchemy.exc import IntegrityError
 
 log = logging.getLogger(__name__)
 
-class TableAccess[TDb, TPublic, TCreate, TUpdate]:
+
+class TableRepository[TDb, TPublic, TCreate, TUpdate]:
     def __init__(self, tdb: type[TDb], 
                  tpublic: type[TPublic], 
                  tcreate: type[TCreate], 
