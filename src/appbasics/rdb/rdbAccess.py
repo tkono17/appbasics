@@ -1,5 +1,8 @@
+import os
+import sys
 from typing import Any, Callable, TypeVar
 import logging
+import dotenv
 from sqlmodel import create_engine
 from sqlalchemy import Select, Engine
 from dataclasses import dataclass
@@ -21,8 +24,16 @@ class RdbAccess:
     def linkTableNames(self):
         return self.links.keys()
     
-    def connectDb(self, url: str):
+    def connectDb(self, url: str|None = None):
         log.info(f'Connecting to database {url}')
+        dotenv.load_dotenv('.env')
+        if url is None:
+            if 'DB_URL' in os.environ:
+                url = os.environ['DB_URL']
+                self.connectDb(url)
+            else:
+                log.error(f'DB_URL env. variable is not defined')
+                sys.exit(-1)
         # connect_args = {
         #     'check_same_thread': False
         # }
@@ -103,6 +114,6 @@ class RdbAccess:
         if table is not None:
             table.delete(id, engine=self.engine)
         else:
-            log.warning(f'  Cannot get entry {id} in table {tablename}, table not found')
+            log.warning(f'  Cannot delete entry {id} in table {tablename}, table not found')
         return 0
     
